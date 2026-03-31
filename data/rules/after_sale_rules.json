@@ -1,0 +1,235 @@
+{
+  "version": "1.0.0",
+  "description": "电商售后规则知识图谱数据",
+  "last_updated": "2024-01-01",
+  
+  "triples": [
+    {"subject": "内衣", "predicate": "属于", "object": "贴身用品"},
+    {"subject": "泳装", "predicate": "属于", "object": "贴身用品"},
+    {"subject": "贴身用品", "predicate": "不支持", "object": "无理由退换"},
+    {"subject": "贴身用品", "predicate": "支持", "object": "质量问题退换"},
+    
+    {"subject": "食品", "predicate": "属于", "object": "易腐商品"},
+    {"subject": "生鲜", "predicate": "属于", "object": "易腐商品"},
+    {"subject": "易腐商品", "predicate": "不支持", "object": "无理由退换"},
+    {"subject": "易腐商品", "predicate": "支持", "object": "质量问题退款"},
+    
+    {"subject": "虚拟商品", "predicate": "属于", "object": "数字商品"},
+    {"subject": "充值卡", "predicate": "属于", "object": "数字商品"},
+    {"subject": "会员服务", "predicate": "属于", "object": "数字商品"},
+    {"subject": "数字商品", "predicate": "不支持", "object": "使用后退款"},
+    
+    {"subject": "定制商品", "predicate": "属于", "object": "特殊商品"},
+    {"subject": "特殊商品", "predicate": "不支持", "object": "无理由退换"},
+    
+    {"subject": "家电", "predicate": "支持", "object": "保修维修"},
+    {"subject": "3C数码", "predicate": "支持", "object": "保修维修"},
+    {"subject": "保修维修", "predicate": "依赖", "object": "保修期内"},
+    {"subject": "保修维修", "predicate": "排除", "object": "人为损坏"},
+    
+    {"subject": "未发货订单", "predicate": "支持", "object": "随时取消"},
+    {"subject": "已发货订单", "predicate": "支持", "object": "拒收退款"},
+    
+    {"subject": "签收7天内", "predicate": "支持", "object": "无理由退换"},
+    {"subject": "签收超7天", "predicate": "不支持", "object": "无理由退换"},
+    {"subject": "签收15天内", "predicate": "支持", "object": "质量问题退换"},
+    
+    {"subject": "质量问题", "predicate": "触发", "object": "商家承担运费"},
+    {"subject": "无理由退换", "predicate": "触发", "object": "买家承担运费"},
+    
+    {"subject": "假货", "predicate": "触发", "object": "假一赔三"},
+    {"subject": "过期商品", "predicate": "触发", "object": "全额退款"},
+    {"subject": "发错货", "predicate": "触发", "object": "商家补发"}
+  ],
+  
+  "rules": [
+    {
+      "id": "intimate_no_return",
+      "name": "贴身用品无理由退换限制",
+      "description": "内衣、泳装等贴身用品，非质量问题不支持无理由退换货",
+      "conditions": [
+        {"field": "category", "operator": "in", "value": ["内衣", "泳装", "贴身衣物"]},
+        {"field": "issue_type", "operator": "eq", "value": "无理由"}
+      ],
+      "result": "不允许",
+      "reason": "根据《消费者权益保护法》第二十五条，贴身衣物出于卫生考虑，属于不宜退货商品。",
+      "action": "如商品存在质量问题，可申请质量问题退换货，需提供商品问题照片作为凭证。",
+      "priority": 10
+    },
+    {
+      "id": "over_7_days_no_return",
+      "name": "超7天无理由退换限制",
+      "description": "签收超过7天，不支持无理由退换货",
+      "conditions": [
+        {"field": "days_since_signed", "operator": "gt", "value": 7},
+        {"field": "issue_type", "operator": "eq", "value": "无理由"}
+      ],
+      "result": "不允许",
+      "reason": "根据平台退换货政策，无理由退换货需在签收后7天内申请。",
+      "action": "如商品存在质量问题，仍可申请质量问题售后，需在签收后15天内提交。",
+      "priority": 8
+    },
+    {
+      "id": "quality_issue_return",
+      "name": "质量问题退换支持",
+      "description": "商品存在质量问题，支持退换货",
+      "conditions": [
+        {"field": "issue_type", "operator": "eq", "value": "质量问题"},
+        {"field": "days_since_signed", "operator": "le", "value": 15}
+      ],
+      "result": "允许",
+      "reason": "商品存在质量问题，根据《产品质量法》和平台售后政策，您有权申请退换货。",
+      "action": "请拍摄商品问题照片，在售后页面提交申请，客服将在24小时内审核处理。运费由商家承担。",
+      "priority": 9
+    },
+    {
+      "id": "food_expired",
+      "name": "食品过期/临期退款",
+      "description": "收到过期或临期食品，支持退款",
+      "conditions": [
+        {"field": "category", "operator": "eq", "value": "食品"},
+        {"field": "issue_type", "operator": "in", "value": ["过期/临期", "质量问题"]}
+      ],
+      "result": "允许",
+      "reason": "食品安全关系消费者健康，收到过期或临期食品可申请全额退款。",
+      "action": "请拍摄商品生产日期/保质期照片，提交退款申请。此类问题平台将优先处理。",
+      "priority": 10
+    },
+    {
+      "id": "virtual_no_refund",
+      "name": "虚拟商品退款限制",
+      "description": "虚拟商品一经使用不支持退款",
+      "conditions": [
+        {"field": "category", "operator": "eq", "value": "虚拟商品"},
+        {"field": "used", "operator": "eq", "value": true}
+      ],
+      "result": "不允许",
+      "reason": "虚拟商品（如充值卡、会员服务）一经使用或激活，无法退款。",
+      "action": "如商品未使用且存在问题，请联系客服核实处理。",
+      "priority": 10
+    },
+    {
+      "id": "custom_no_return",
+      "name": "定制商品退换限制",
+      "description": "定制商品不支持无理由退换",
+      "conditions": [
+        {"field": "category", "operator": "eq", "value": "定制商品"},
+        {"field": "issue_type", "operator": "eq", "value": "无理由"}
+      ],
+      "result": "不允许",
+      "reason": "定制商品根据消费者要求专门制作，非质量问题不支持退换货。",
+      "action": "如商品与定制要求不符或存在质量问题，可申请售后处理。",
+      "priority": 10
+    },
+    {
+      "id": "unshipped_cancel",
+      "name": "未发货取消订单",
+      "description": "未发货订单可随时取消",
+      "conditions": [
+        {"field": "status", "operator": "eq", "value": "未发货"}
+      ],
+      "result": "允许",
+      "reason": "订单尚未发货，您可以随时取消订单并申请退款。",
+      "action": "请在订单详情页点击「取消订单」，退款将在1-3个工作日内原路返回。",
+      "priority": 10
+    },
+    {
+      "id": "appliance_warranty",
+      "name": "家电保修期内维修",
+      "description": "家电类商品保修期内免费维修",
+      "conditions": [
+        {"field": "category", "operator": "eq", "value": "家电"},
+        {"field": "issue_type", "operator": "eq", "value": "维修"},
+        {"field": "in_warranty", "operator": "eq", "value": true},
+        {"field": "human_damage", "operator": "eq", "value": false}
+      ],
+      "result": "允许",
+      "reason": "您的商品在保修期内，非人为损坏可享受免费维修服务。",
+      "action": "请联系官方售后预约上门维修，或将商品寄至指定维修点。",
+      "priority": 8
+    },
+    {
+      "id": "human_damage_repair",
+      "name": "人为损坏收费维修",
+      "description": "人为损坏需收费维修",
+      "conditions": [
+        {"field": "issue_type", "operator": "eq", "value": "维修"},
+        {"field": "human_damage", "operator": "eq", "value": true}
+      ],
+      "result": "允许",
+      "reason": "商品为人为损坏，不在免费保修范围内，需支付维修费用。",
+      "action": "请联系官方售后获取维修报价，确认后安排维修。",
+      "priority": 7
+    },
+    {
+      "id": "default_7_day_return",
+      "name": "7天无理由退换货",
+      "description": "普通商品7天内支持无理由退换",
+      "conditions": [
+        {"field": "days_since_signed", "operator": "le", "value": 7},
+        {"field": "category", "operator": "not_in", "value": ["内衣", "食品", "虚拟商品", "定制商品"]}
+      ],
+      "result": "允许",
+      "reason": "根据平台7天无理由退换货政策，您的商品在退换货期限内。",
+      "action": "请确保商品完好、配件齐全、不影响二次销售，在售后页面提交申请。退货运费由买家承担。",
+      "priority": 5
+    },
+    {
+      "id": "counterfeit_penalty",
+      "name": "假货赔偿",
+      "description": "购买到假货可申请假一赔三",
+      "conditions": [
+        {"field": "issue_type", "operator": "eq", "value": "假货"}
+      ],
+      "result": "允许",
+      "reason": "根据《消费者权益保护法》，经营者提供商品有欺诈行为的，应当按照消费者的要求增加赔偿。",
+      "action": "请提供正品对比照片或官方鉴定证明，提交投诉申请，平台将介入调查处理。",
+      "priority": 10
+    },
+    {
+      "id": "wrong_item_exchange",
+      "name": "发错货换货",
+      "description": "商家发错货，支持换货",
+      "conditions": [
+        {"field": "issue_type", "operator": "eq", "value": "发错货"}
+      ],
+      "result": "允许",
+      "reason": "商家发货失误，您有权要求更换正确商品。",
+      "action": "请拍摄收到商品照片，提交换货申请。商家将安排正确商品补发，运费由商家承担。",
+      "priority": 9
+    },
+    {
+      "id": "missing_item_resend",
+      "name": "少件补发",
+      "description": "商品少件或漏发，支持补发",
+      "conditions": [
+        {"field": "issue_type", "operator": "in", "value": ["少件/漏发", "缺件"]}
+      ],
+      "result": "允许",
+      "reason": "您的订单存在少件或漏发情况，商家应予以补发。",
+      "action": "请提供订单内容和实收商品对比照片，提交补发申请，商家将在核实后补发。",
+      "priority": 9
+    }
+  ],
+  
+  "category_hierarchy": {
+    "商品": ["家电", "服装", "食品", "3C数码", "家具", "化妆品", "户外运动", "母婴用品", "图书", "虚拟商品", "定制商品"],
+    "服装": ["内衣", "外套", "裤子", "裙子", "鞋帽"],
+    "家电": ["大家电", "小家电", "厨房电器", "生活电器"],
+    "大家电": ["冰箱", "空调", "洗衣机", "电视", "热水器"],
+    "小家电": ["吹风机", "电饭煲", "电热水壶", "加湿器"],
+    "厨房电器": ["烤箱", "微波炉", "洗碗机", "消毒柜"],
+    "3C数码": ["手机", "电脑", "平板", "相机", "耳机", "键盘鼠标"],
+    "户外运动": ["健身器材", "运动服饰", "户外装备"]
+  },
+  
+  "category_properties": {
+    "内衣": {"returnable": false, "reason": "贴身用品，卫生考虑"},
+    "食品": {"returnable": false, "reason": "易腐商品"},
+    "虚拟商品": {"returnable": false, "reason": "使用后无法退还"},
+    "定制商品": {"returnable": false, "reason": "按需定制"},
+    "家电": {"warranty_days": 365, "support_repair": true},
+    "3C数码": {"warranty_days": 365, "support_repair": true},
+    "服装": {"return_days": 7, "exchange_days": 15}
+  }
+}

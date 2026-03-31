@@ -1,0 +1,38 @@
+# === 核心框架 ===
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+pydantic==2.9.0
+
+# === LLM & Embedding ===
+dashscope==1.20.0              # 阿里云 DashScope SDK（Qwen API）
+openai==1.50.0                 # OpenAI 兼容接口
+
+# === RAG 相关 ===
+langchain==0.3.0               # LLM 应用框架
+langchain-community==0.3.0     # 社区集成
+langchain-text-splitters==0.3.0
+chromadb>=0.5.4,<0.6.0         # 向量数据库（避开 0.5.0 的已知兼容问题）
+sentence-transformers==3.0.0   # Embedding 模型
+
+# === 文本检索 ===
+rank-bm25==0.2.2               # BM25 检索
+jieba==0.42.1                  # 中文分词
+
+# === 数据处理 ===
+pandas==2.2.0
+numpy==1.26.0
+Pillow==10.4.0                 # 图片处理
+tqdm==4.66.0
+
+# === 工具 ===
+python-dotenv==1.0.0           # 环境变量管理
+loguru==0.7.0                  # 日志
+
+# === 微调 & 强化学习 ===
+transformers>=4.46.0
+peft>=0.13.0                   # LoRA / QLoRA
+datasets>=2.20.0
+accelerate>=0.34.0
+trl>=0.12.0                    # SFTTrainer / DPOTrainer
+rouge-score>=0.1.2             # ROUGE-L (grounding 评测)
+# bitsandbytes>=0.44.0        # QLoRA 4-bit (Windows 需单独安装)

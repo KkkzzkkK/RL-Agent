@@ -1,0 +1,23 @@
+# 环境
+.env
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 知识库（构建产物）
+knowledge_base/
+手册/
+# 模型缓存
+models/
+
+# 输出
+output/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
